@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ふゆやすみ しゅくだい しんかんせん</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Kiwi Maru 丸ゴシック) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    [v-cloak] {
+      display: none;
+    }
+
+    body {
+      font-family: 'Kiwi Maru', system-ui, sans-serif;
+      background-color: #f0f9ff;
+      background-image: radial-gradient(#bae6fd 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+
+    .custom-shadow {
+      box-shadow: 0 8px 0px #0369a1, 0 15px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-shadow {
+      box-shadow: 0 4px 0px #0369a1;
+    }
+
+    .btn-shadow:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    .card-shadow {
+      box-shadow: 0 6px 0px #cbd5e1;
+    }
+
+    /* リアル電車画像の白背景を透過させる */
+    .train-img {
+      mix-blend-mode: multiply;
+      object-fit: contain;
+    }
+
+    @keyframes trainWiggle {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-3px) rotate(1deg);
+      }
+    }
+
+    .train-active {
+      animation: trainWiggle 0.4s infinite ease-in-out;
+    }
+
+    /* 出発進行でリアル電車（連結対応）が右から入り、中央付近で魅せて左へ走り抜けるアニメーション */
+    @keyframes trainRunPauseInCenter {
+      0% {
+        transform: translateX(110vw);
+      }
+      30% {
+        transform: translateX(0);
+      }
+      60% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-140vw);
+      }
+    }
+
+    .animate-train-run-pause {
+      animation: trainRunPauseInCenter 3.8s ease-in-out forwards;
+    }
+
+    @keyframes shine {
+      0% {
+        left: -100%;
+      }
+      50% {
+        left: 100%;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+
+    .shine-effect::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: skewX(-25deg);
+      animation: shine 3s infinite;
+    }
+  </style>
+</head>
+
+<body class="text-slate-800 pb-12 select-none">
+
+  <div id="app" class="max-w-md mx-auto px-4 pt-6" v-cloak>
+
+    <!-- 音声有効化トップバー -->
+    <div v-if="!audioStarted" @click="startAudio"
+      class="bg-yellow-400 border-4 border-yellow-500 rounded-2xl p-3 mb-4 text-center cursor-pointer animate-pulse text-xs font-bold shadow-lg">
+      🔊 <ruby>がめん<rt>画面</rt></ruby>をタップして <ruby>おと<rt>音</rt></ruby>を だそう！ (しゅっぱつしんこう！)
+    </div>
+
+    <!-- ヘッダー（冬休み仕様） -->
+    <header
+      class="bg-gradient-to-r from-indigo-600 via-sky-500 to-cyan-500 rounded-3xl p-4 border-4 border-slate-800 text-white relative overflow-hidden custom-shadow mb-6">
+      <div class="absolute -right-2 -top-2 opacity-20 text-7xl pointer-events-none">❄️</div>
+      <div class="absolute right-12 bottom-1 opacity-15 text-5xl pointer-events-none">⛄</div>
+      <div class="relative z-10">
+        <span
+          class="bg-yellow-400 text-slate-900 text-xs px-3 py-1 rounded-full font-bold border-2 border-slate-900 inline-block mb-1">
+          ⛄ けい君の ふゆやすみ しゅくだい
+        </span>
+        <h1 class="text-2xl font-bold tracking-wider flex items-center gap-2">
+          🚄 しゅくだいせん
+          <span class="text-xs bg-red-500 px-2 py-0.5 rounded-md animate-bounce">
+            ウィンター！
+          </span>
+        </h1>
+        <p class="text-[10px] text-sky-100 mt-1">
+          ふゆやすみの しゅくだいクリアで リアルなしんかんせんを はしらせよう！
+        </p>
+      </div>
+
+      <!-- 進捗ゲージ -->
+      <div class="mt-4 bg-slate-900/40 rounded-xl p-2 relative border border-white/20">
+        <div class="flex justify-between text-[9px] text-sky-100 mb-1">
+          <span>🚉 しゅっぱつ駅 (12/25)</span>
+          <span>ぜんぶクリアでゴール！ 🏆 (1/7)</span>
+        </div>
+        <div class="relative h-6 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+          <div class="absolute inset-0 flex justify-between px-2 opacity-30">
+            <div v-for="i in 14" :key="i" class="w-0.5 h-full bg-white"></div>
+          </div>
+          <div class="absolute top-0 left-0 h-full bg-emerald-400 transition-all duration-500"
+            :style="{ width: totalProgress + '%' }"></div>
+          <div class="absolute top-0.5 -mt-0.5 transition-all duration-500"
+            :style="{ left: `max(0px, calc(${totalProgress}% - 24px))` }" :class="{'train-active': isRunning}">
+            <svg class="w-8 h-6 text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]" viewBox="0 0 24 18"
+              fill="currentColor">
+              <path d="M2,12 L16,12 C20,12 23,10 23,7 L1,7 C1,10 1,12 2,12 Z" />
+              <rect x="4" y="8" width="2" height="1.5" rx="0.5" fill="#1e293b" />
+              <rect x="8" y="8" width="2" height="1.5" rx="0.5" fill="#1e293b" />
+              <rect x="12" y="8" width="2" height="1.5" rx="0.5" fill="#1e293b" />
+              <circle cx="21" cy="9.5" r="1" fill="red" />
+            </svg>
+          </div>
+        </div>
+        <div class="text-right text-[10px] text-yellow-300 mt-1 font-bold">
+          クリアど：{{ totalProgress }}% ({{ completedMissionsCount }}/{{ totalMissionsCount }})
+        </div>
+      </div>
+    </header>
+
+    <!-- タブメニュー -->
+    <div class="grid grid-cols-4 gap-1 mb-6 bg-slate-200 p-1 rounded-2xl border-4 border-slate-800">
+      <button @click="switchTab('daily')"
+        :class="currentTab === 'daily' ? 'bg-sky-500 text-white border-2 border-slate-800' : 'bg-white text-slate-600 border border-transparent'"
+        class="py-2 rounded-xl font-bold text-[10px] transition-all flex flex-col items-center justify-center gap-0.5 shadow-sm">
+        <span>毎日うんてん</span>
+        <span class="text-[8px] opacity-85">🚉 まいにち</span>
+      </button>
+      <button @click="switchTab('special')"
+        :class="currentTab === 'special' ? 'bg-amber-500 text-white border-2 border-slate-800' : 'bg-white text-slate-600 border border-transparent'"
+        class="py-2 rounded-xl font-bold text-[10px] transition-all flex flex-col items-center justify-center gap-0.5 shadow-sm relative">
+        <span>とくべつ列車</span>
+        <span class="text-[8px] opacity-85">⚡ 日替わり2つ</span>
+        <span v-if="!isSpecialCompleted(selectedDate) && !isFutureDate(selectedDate)"
+          class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+      </button>
+      <button @click="switchTab('mission')"
+        :class="currentTab === 'mission' ? 'bg-emerald-500 text-white border-2 border-slate-800' : 'bg-white text-slate-600 border border-transparent'"
+        class="py-2 rounded-xl font-bold text-[10px] transition-all flex flex-col items-center justify-center gap-0.5 shadow-sm relative">
+        <span>宿題スタンプ</span>
+        <span class="text-[8px] opacity-85">🎟️ スタンプ</span>
+      </button>
+      <button @click="switchTab('baggage')"
+        :class="currentTab === 'baggage' ? 'bg-purple-500 text-white border-2 border-slate-800' : 'bg-white text-slate-600 border border-transparent'"
+        class="py-2 rounded-xl font-bold text-[10px] transition-all flex flex-col items-center justify-center gap-0.5 shadow-sm relative">
+        <span>しぎょうしき</span>
+        <span class="text-[8px] opacity-85">🎒 🔒保護者</span>
+      </button>
+    </div>
+
+    <!-- タブ1: 毎日うんてん -->
+    <div v-show="currentTab === 'daily'" class="space-y-4 w-full">
+      <!-- 路線図カレンダー -->
+      <div class="bg-white border-4 border-slate-800 rounded-3xl p-4 card-shadow w-full">
+        <h2 class="text-sm font-bold text-sky-600 flex items-center gap-1.5 mb-3">
+          🛤️ <ruby>うんてん路線<rt>うんてんろせん</rt></ruby> (ふゆやすみカレンダー)
+        </h2>
+
+        <div class="flex gap-3 overflow-x-auto pb-3 pt-1">
+          <div v-for="day in winterDays" :key="day.date" @click="selectDate(day.date)" :class="[
+                 selectedDate === day.date ? 'border-sky-500 bg-sky-50 text-sky-700 ring-2 ring-sky-300 scale-105' : 'border-slate-300 bg-white hover:bg-slate-50',
+                 day.isCompleted ? 'bg-emerald-50 border-emerald-500' : ''
+               ]"
+            class="flex-shrink-0 w-16 h-24 border-4 rounded-2xl flex flex-col items-center justify-center cursor-pointer transition-all relative">
+
+            <div v-if="day.isCompleted"
+              class="absolute -top-1 -right-1 bg-emerald-500 text-white rounded-full p-0.5 border border-slate-800">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </div>
+
+            <!-- 日替わり特別列車2種アイコンバッジ -->
+            <div
+              class="absolute -bottom-1 bg-yellow-400 text-slate-900 border border-slate-800 text-[9px] font-extrabold px-1.5 rounded-full whitespace-nowrap shadow-sm">
+              {{ getSpecialIconsBadge(day.date) }}
+            </div>
+
+            <span class="text-[10px] text-slate-400 font-bold">{{ formatMonth(day.date) }}</span>
+            <span class="text-lg font-extrabold leading-none my-0.5">{{ formatDay(day.date) }}</span>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded" :class="getDayClass(day.date)">
+              {{ getDayOfWeek(day.date) }}
+            </span>
+          </div>
+        </div>
+        <p class="text-center text-[10px] text-slate-400 mt-1">◀ よこに スライドして ひにちを えらべるよ ▶</p>
+      </div>
+
+      <!-- 切符型チェックリスト -->
+      <div class="bg-amber-50 border-4 border-slate-800 rounded-3xl p-5 card-shadow relative overflow-hidden w-full">
+        <div
+          class="absolute -left-2 top-1/2 -translate-y-1/2 w-4 h-8 bg-sky-100 rounded-full border-r-4 border-slate-800">
+        </div>
+        <div
+          class="absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-8 bg-sky-100 rounded-full border-l-4 border-slate-800">
+        </div>
+
+        <div class="flex justify-between items-center border-b-2 border-dashed border-amber-300 pb-3 mb-4 w-full">
+          <span class="text-xs font-bold text-slate-500">🎫 とくべつ じょうしゃけん</span>
+          <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">
+            {{ formatFullDate(selectedDate) }}
+          </span>
+        </div>
+
+        <!-- 未来の日付ロック表示 -->
+        <div v-if="isFutureDate(selectedDate)"
+          class="bg-slate-800 text-yellow-300 rounded-2xl p-4 text-center mb-4 border-2 border-yellow-400 w-full">
+          <span class="text-3xl block mb-1">🔒 🛤️</span>
+          <h3 class="font-extrabold text-sm"><ruby>しゅくだい<rt>宿題</rt></ruby>は まだ 出発できません</h3>
+          <p class="text-[10px] text-yellow-200 mt-1">その日に なってから チャレンジしよう！</p>
+        </div>
+
+        <div class="space-y-3.5 w-full" :class="isFutureDate(selectedDate) ? 'opacity-50 pointer-events-none' : ''">
+          <!-- ① ウィンタースキル / さんすうほじゅうプリント -->
+          <div
+            class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-slate-800 cursor-pointer w-full hover:bg-slate-50 transition-all"
+            @click="toggleDaily('skill')">
+            <div class="flex items-center gap-3">
+              <div class="text-2xl">📖</div>
+              <div class="flex-1">
+                <h3 class="font-bold text-sm">ウィンタースキル・さんすうほじゅう</h3>
+                <p class="text-[9px] text-slate-500">こくごとさんすうの ふくしゅう！おうちのひとと ○つけしよう！</p>
+              </div>
+            </div>
+            <div
+              class="w-8 h-8 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all flex-shrink-0 ml-2"
+              :class="getDailyStatus('skill') ? 'bg-emerald-500 border-emerald-600 text-white scale-110' : 'bg-slate-100'">
+              <span v-if="getDailyStatus('skill')" class="text-xs font-extrabold font-mono">済</span>
+            </div>
+          </div>
+
+          <!-- ② けいさんカード -->
+          <div
+            class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-slate-800 cursor-pointer w-full hover:bg-slate-50 transition-all"
+            @click="toggleDaily('math')">
+            <div class="flex items-center gap-3">
+              <div class="text-2xl">🧮</div>
+              <div class="flex-1">
+                <h3 class="font-bold text-sm"><ruby>けいさん<rt>計算</rt></ruby>カード</h3>
+                <p class="text-[9px] text-slate-500">きいろリングと みどりリングを バラバラにして まいにちがんばろう！</p>
+              </div>
+            </div>
+            <div
+              class="w-8 h-8 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all flex-shrink-0 ml-2"
+              :class="getDailyStatus('math') ? 'bg-blue-500 border-blue-600 text-white scale-110' : 'bg-slate-100'">
+              <span v-if="getDailyStatus('math')" class="text-xs font-extrabold font-mono">済</span>
+            </div>
+          </div>
+
+          <!-- ③ のびラ〜プリント -->
+          <div
+            class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-slate-800 cursor-pointer w-full hover:bg-slate-50 transition-all"
+            @click="toggleDaily('nobira')">
+            <div class="flex items-center gap-3">
+              <div class="text-2xl">✏️</div>
+              <div class="flex-1">
+                <h3 class="font-bold text-sm">のびラ〜プリント</h3>
+                <p class="text-[9px] text-slate-500">さんすう・かんじ・カタカナ！どれをなんまいか きめてがんばろう！</p>
+              </div>
+            </div>
+            <div
+              class="w-8 h-8 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all flex-shrink-0 ml-2"
+              :class="getDailyStatus('nobira') ? 'bg-sky-500 border-sky-600 text-white scale-110' : 'bg-slate-100'">
+              <span v-if="getDailyStatus('nobira')" class="text-xs font-extrabold font-mono">済</span>
+            </div>
+          </div>
+
+          <!-- ④ 1ぎょうにっき -->
+          <div
+            class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-slate-800 cursor-pointer w-full hover:bg-slate-50 transition-all"
+            @click="toggleDaily('diary')">
+            <div class="flex items-center gap-3">
+              <div class="text-2xl">📝</div>
+              <div class="flex-1">
+                <h3 class="font-bold text-sm">1ぎょうにっき</h3>
+                <p class="text-[9px] text-slate-500">きょうの おもいでを 1ぎょうかこう！</p>
+              </div>
+            </div>
+            <div
+              class="w-8 h-8 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all flex-shrink-0 ml-2"
+              :class="getDailyStatus('diary') ? 'bg-orange-500 border-orange-600 text-white scale-110' : 'bg-slate-100'">
+              <span v-if="getDailyStatus('diary')" class="text-xs font-extrabold font-mono">済</span>
+            </div>
+          </div>
+
+          <!-- ⑤ 冬休みすこやかカレンダー -->
+          <div
+            class="flex items-center justify-between bg-gradient-to-r from-purple-50 to-purple-100 p-3 rounded-2xl border-2 border-purple-800 cursor-pointer w-full hover:brightness-95 transition-all"
+            @click="toggleDaily('rhythmCard')">
+            <div class="flex items-center gap-3">
+              <div class="text-2xl">⏰</div>
+              <div class="flex-1">
+                <h3 class="font-extrabold text-sm text-purple-950">ふゆやすみ すこやかカレンダー</h3>
+                <p class="text-[9px] text-purple-700">せいかつリズムを くずさないように とりくもう！</p>
+              </div>
+            </div>
+            <div
+              class="w-8 h-8 rounded-full border-2 border-purple-800 flex items-center justify-center transition-all flex-shrink-0 ml-2"
+              :class="getDailyStatus('rhythmCard') ? 'bg-purple-600 border-purple-800 text-white scale-110' : 'bg-white'">
+              <span v-if="getDailyStatus('rhythmCard')" class="text-xs font-extrabold font-mono">済</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 発車ボタン -->
+        <div class="mt-6 text-center w-full">
+          <button @click="departTrain" :disabled="!isDailyAllCompleted || isFutureDate(selectedDate)"
+            :class="(isDailyAllCompleted && !isFutureDate(selectedDate)) ? 'bg-gradient-to-r from-red-500 to-amber-500 text-white animate-pulse shadow-lg ring-4 ring-yellow-300' : 'bg-slate-300 text-slate-500 cursor-not-allowed'"
+            class="w-full py-4 rounded-2xl font-extrabold text-lg border-4 border-slate-800 btn-shadow flex items-center justify-center gap-2 transition-all">
+            <span>🚄</span>
+            <span>{{ isDailyAllCompleted ? 'しゅっぱつ しんこう！！' : 'ぜんぶクリアで はっしゃ！' }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ2: とくべつ列車（日替わりで2つ表示） -->
+    <div v-show="currentTab === 'special'" class="space-y-4 w-full">
+      <div
+        class="bg-gradient-to-b from-amber-50 to-orange-50 border-4 border-slate-800 rounded-3xl p-5 card-shadow w-full">
+        <div class="flex justify-between items-center border-b-2 border-dashed border-orange-300 pb-3 mb-4 w-full">
+          <span class="text-xs font-bold text-slate-500">⚡ とくべつ れっしゃ ダイヤ</span>
+          <span
+            class="text-xs font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full border border-orange-300">
+            {{ formatFullDate(selectedDate) }}
+          </span>
+        </div>
+
+        <!-- 未来の日付ロックステータス -->
+        <div v-if="isFutureDate(selectedDate)"
+          class="bg-slate-800 text-yellow-300 rounded-2xl p-4 text-center mb-6 border-2 border-yellow-400 w-full">
+          <span class="text-3xl block mb-1">🔒 🛤️</span>
+          <h3 class="font-extrabold text-sm"><ruby>とくべつ列車<rt>れっしゃ</rt></ruby>は まだ 出発できません</h3>
+          <p class="text-[10px] text-yellow-200 mt-1">その日に なってから チャレンジしよう！</p>
+        </div>
+
+        <!-- 日替わり2つの特別列車カード -->
+        <div v-else class="space-y-4 w-full">
+          <div class="bg-yellow-100 border-4 border-yellow-400 rounded-2xl p-3 text-center w-full">
+            <h3 class="font-extrabold text-sm text-yellow-900">⚡ きょうの とくべつ列車（2つ）</h3>
+            <p class="text-[10px] text-yellow-800 mt-0.5">なわとび・ドリルパーク・タイピング・コマ回しから 2つとうじょう！</p>
+          </div>
+
+          <div v-for="specialKey in getSpecialTypes(selectedDate)" :key="specialKey"
+            class="flex items-center justify-between bg-white p-4 rounded-2xl border-2 border-slate-800 cursor-pointer hover:bg-slate-50 transition-all w-full"
+            @click="toggleSpecial(specialKey)">
+            <div class="flex items-center gap-3">
+              <div class="text-3xl">{{ specialCatalog[specialKey].icon }}</div>
+              <div>
+                <h3 class="font-extrabold text-sm text-slate-900">{{ specialCatalog[specialKey].title }}</h3>
+                <p class="text-[9px] text-slate-500 mt-0.5">{{ specialCatalog[specialKey].desc }}</p>
+                <span
+                  class="inline-block text-[8px] font-bold px-1.5 py-0.5 rounded-md mt-1 border"
+                  :class="specialCatalog[specialKey].badgeClass">
+                  🎁 2マイルもらえる！
+                </span>
+              </div>
+            </div>
+            <div
+              class="w-12 h-12 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all flex-shrink-0 ml-2"
+              :class="getSpecialStatus(specialKey) ? specialCatalog[specialKey].activeClass : 'bg-slate-100'">
+              <span v-if="getSpecialStatus(specialKey)" class="text-xs font-extrabold font-mono">OK!</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="mt-6 text-center text-[10px] text-orange-700 font-bold bg-orange-100 p-2.5 rounded-xl border border-orange-200 w-full">
+          ⭐ 毎日うんてんと とくべつ列車2つを ぜんぶクリアすると ボーナス3マイル！
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ3: 宿題スタンプ（ロックなし！） -->
+    <div v-show="currentTab === 'mission'" class="space-y-4 w-full">
+      <div class="bg-emerald-50 border-4 border-slate-800 rounded-3xl p-5 card-shadow w-full">
+        <h2 class="text-md font-bold text-emerald-800 flex items-center gap-1.5 mb-1">
+          🎟️ スタンプラリー <ruby>駅一覧<rt>えきいちらん</rt></ruby>
+        </h2>
+        <p class="text-[10px] text-emerald-700 mb-4 font-bold">
+          ふゆやすみの あいだに がんばろう！ぜんぶたまると ボーナス マイル！
+        </p>
+
+        <div class="space-y-4 w-full">
+          <!-- ① チャレンジカード (4回) -->
+          <div class="bg-white p-4 rounded-2xl border-2 border-slate-800 w-full">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🏠</span>
+                <div>
+                  <h3 class="font-bold text-sm">チャレンジカード (4かい)</h3>
+                  <span class="text-[8px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.5 rounded">🎁 4回達成で 10マイル！</span>
+                </div>
+              </div>
+              <div class="flex gap-1.5 items-center">
+                <button @click="changeMissionCount('challengeCard', -1)"
+                  class="w-8 h-8 rounded-full bg-slate-100 border border-slate-400 font-bold flex items-center justify-center hover:bg-slate-200">-</button>
+                <span class="w-8 h-8 flex items-center justify-center font-bold">{{ missions.challengeCard }}/4</span>
+                <button @click="changeMissionCount('challengeCard', 1)"
+                  class="w-8 h-8 rounded-full bg-slate-100 border border-slate-400 font-bold flex items-center justify-center hover:bg-slate-200">+</button>
+              </div>
+            </div>
+            <p class="text-[9px] text-slate-500 mt-1.5">おうちの しごとに ちょうせんできたら カードを かこう！</p>
+            <div class="mt-2 flex gap-2 justify-center">
+              <span v-for="i in 4" :key="i" class="text-2xl transition-all"
+                :class="missions.challengeCard >= i ? 'grayscale-0 scale-110' : 'grayscale opacity-30'">🏠</span>
+            </div>
+          </div>
+
+          <!-- ② どくしょ (4回) -->
+          <div class="bg-white p-4 rounded-2xl border-2 border-slate-800 w-full">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">📚</span>
+                <div>
+                  <h3 class="font-bold text-sm"><ruby>どくしょ<rt>読書</rt></ruby> (4さつ)</h3>
+                  <span class="text-[8px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.5 rounded">🎁 4冊達成で 10マイル！</span>
+                </div>
+              </div>
+              <div class="flex gap-1.5 items-center">
+                <button @click="changeMissionCount('reading', -1)"
+                  class="w-8 h-8 rounded-full bg-slate-100 border border-slate-400 font-bold flex items-center justify-center hover:bg-slate-200">-</button>
+                <span class="w-8 h-8 flex items-center justify-center font-bold">{{ missions.reading }}/4</span>
+                <button @click="changeMissionCount('reading', 1)"
+                  class="w-8 h-8 rounded-full bg-slate-100 border border-slate-400 font-bold flex items-center justify-center hover:bg-slate-200">+</button>
+              </div>
+            </div>
+            <p class="text-[9px] text-slate-500 mt-1.5">としょしつで かりた 4さつの ほんを よんで、どくしょつうちょうに かこう！</p>
+            <div class="mt-2 flex gap-2 justify-center">
+              <span v-for="i in 4" :key="i" class="text-2xl transition-all"
+                :class="missions.reading >= i ? 'grayscale-0 scale-110' : 'grayscale opacity-30'">📚</span>
+            </div>
+          </div>
+
+          <!-- オクリンク＋ カード3種 (各1回) -->
+          <div class="bg-sky-50 p-3.5 rounded-2xl border-2 border-sky-300 space-y-2.5">
+            <p class="text-[10px] font-extrabold text-sky-800">📱 オクリンク＋ カード（ていしゅつボックスや みんなのボードに おくろう！）</p>
+
+            <!-- ③ めあてカード (1回) -->
+            <div @click="toggleSingleMission('meateCard')"
+              class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-slate-800 cursor-pointer hover:bg-slate-50 transition-all">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">🎯</span>
+                <div>
+                  <h3 class="font-bold text-sm">めあてカード</h3>
+                  <p class="text-[9px] text-slate-500">ふゆやすみの めあてを かいて おくろう！</p>
+                  <span class="text-[8px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">🎁 5マイル！</span>
+                </div>
+              </div>
+              <div class="w-10 h-10 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all flex-shrink-0"
+                :class="missions.meateCard >= 1 ? 'bg-emerald-500 border-emerald-600 text-white scale-110' : 'bg-slate-100'">
+                <span v-if="missions.meateCard >= 1" class="text-xs font-extrabold">済</span>
+              </div>
+            </div>
+
+            <!-- ④ 年賀状カード (1回) -->
+            <div @click="toggleSingleMission('nengajoCard')"
+              class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-slate-800 cursor-pointer hover:bg-slate-50 transition-all">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">🎍</span>
+                <div>
+                  <h3 class="font-bold text-sm"><ruby>年賀状<rt>ねんがじょう</rt></ruby>カード</h3>
+                  <p class="text-[9px] text-slate-500">たのしい ねんがじょうカードを つくって おくろう！</p>
+                  <span class="text-[8px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">🎁 5マイル！</span>
+                </div>
+              </div>
+              <div class="w-10 h-10 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all flex-shrink-0"
+                :class="missions.nengajoCard >= 1 ? 'bg-red-500 border-red-600 text-white scale-110' : 'bg-slate-100'">
+                <span v-if="missions.nengajoCard >= 1" class="text-xs font-extrabold">済</span>
+              </div>
+            </div>
+
+            <!-- ⑤ ふり返りカード (1回) -->
+            <div @click="toggleSingleMission('furikaeriCard')"
+              class="flex items-center justify-between bg-white p-3 rounded-2xl border-2 border-slate-800 cursor-pointer hover:bg-slate-50 transition-all">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">✨</span>
+                <div>
+                  <h3 class="font-bold text-sm">ふり返りカード</h3>
+                  <p class="text-[9px] text-slate-500">ふゆやすみを ふりかえって かいて おくろう！</p>
+                  <span class="text-[8px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">🎁 5マイル！</span>
+                </div>
+              </div>
+              <div class="w-10 h-10 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all flex-shrink-0"
+                :class="missions.furikaeriCard >= 1 ? 'bg-indigo-500 border-indigo-600 text-white scale-110' : 'bg-slate-100'">
+                <span v-if="missions.furikaeriCard >= 1" class="text-xs font-extrabold">済</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- タブ4: しぎょうしき (パスワード保護対象) -->
+    <div v-show="currentTab === 'baggage'" class="space-y-4 w-full">
+      <div class="bg-purple-50 border-4 border-slate-800 rounded-3xl p-5 card-shadow w-full">
+        <div class="flex items-center justify-between border-b-2 border-purple-200 pb-3 mb-4 w-full">
+          <h2 class="text-md font-bold text-purple-800 flex items-center gap-1.5">
+            🎒 3がっき しぎょうしき
+          </h2>
+          <span class="text-[10px] bg-purple-200 text-purple-800 font-bold px-2 py-0.5 rounded-full">
+            1がつ8にち (きん)
+          </span>
+        </div>
+
+        <p
+          class="text-[10px] text-purple-800 font-bold mb-4 bg-purple-100 p-2.5 rounded-xl border border-purple-200 w-full">
+          🏫 いつも通り登校班で登校（11:40 一斉終会）<br>
+          チェックすると しんかんせんに にもつが のって 1マイルもらえるよ！
+        </p>
+
+        <div class="grid grid-cols-2 gap-3 w-full">
+          <div v-for="(item, index) in luggage" :key="index" @click="toggleLuggage(index)"
+            :class="item.checked ? 'bg-purple-200 border-purple-500' : 'bg-white border-slate-300'"
+            class="border-2 p-3 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-105">
+            <span class="text-3xl mb-1">{{ item.icon }}</span>
+            <span class="font-bold text-xs text-slate-800">{{ item.name }}</span>
+            <span v-if="item.sub" class="text-[8px] text-slate-500 mt-0.5">{{ item.sub }}</span>
+            <div class="mt-2 w-5 h-5 rounded-full border border-slate-600 flex items-center justify-center"
+              :class="item.checked ? 'bg-purple-600 text-white' : 'bg-slate-100'">
+              <span v-if="item.checked" class="text-[10px] font-bold">✓</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 bg-white border-2 border-purple-300 rounded-2xl p-3 text-[10px] text-slate-600">
+          <p class="font-bold text-purple-800 mb-1">💡 3学期に向けての確認メモ</p>
+          <p>・絵の具やお道具箱の中身チェック・補充</p>
+          <p>・鍵盤ハーモニカのお手入れ</p>
+          <p>・上靴・体育館シューズの汚れやサイズ確認</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- でんしゃがちゃ -->
+    <section
+      class="mt-8 bg-gradient-to-br from-yellow-300 to-amber-400 border-4 border-slate-800 rounded-3xl p-5 card-shadow relative overflow-hidden w-full">
+      <div class="absolute inset-0 bg-white/10 shine-effect pointer-events-none"></div>
+
+      <div class="flex justify-between items-center mb-3 w-full">
+        <h2 class="text-md font-extrabold text-slate-800 flex items-center gap-1.5">
+          🎁 しんかんせん ガチャ
+        </h2>
+        <span
+          class="bg-slate-900 text-yellow-300 text-xs px-3 py-1 rounded-full font-bold border-2 border-slate-800 flex items-center gap-1">
+          🪙 {{ points }} マイル
+        </span>
+      </div>
+
+      <p class="text-[10px] text-slate-700 mb-4">
+        しゅくだいをクリアすると「マイル」がもらえるよ！ <strong>10マイル</strong> でガチャが1回まわせる！（おなじ電車が出ると 連結して長くなるよ！）
+      </p>
+
+      <div class="flex gap-4 items-center w-full">
+        <button @click="spinGacha" :disabled="points < 10"
+          :class="points >= 10 ? 'bg-red-500 hover:bg-red-600 text-white animate-bounce' : 'bg-slate-300 text-slate-500 cursor-not-allowed'"
+          class="flex-1 py-4 px-2 rounded-2xl border-4 border-slate-800 btn-shadow text-center font-extrabold text-sm transition-all flex flex-col items-center justify-center gap-1">
+          <span class="text-3xl">🎫</span>
+          <span>ガチャをまわす！</span>
+          <span class="text-[10px] opacity-85">10マイルつかう</span>
+        </button>
+
+        <div class="flex-1 bg-white/80 rounded-2xl p-3 border-2 border-slate-800 text-center">
+          <p class="text-[9px] text-slate-500 font-bold">あつめたでんしゃ</p>
+          <p class="text-2xl font-extrabold text-slate-800 mt-1">
+            {{ uniqueCollectedCount }} / {{ totalTrainCards }} 種類
+          </p>
+          <p class="text-[9px] text-amber-700 font-bold mt-0.5">ぜんぶで {{ collectedTrains.length }} 両</p>
+        </div>
+      </div>
+
+      <!-- シークレット達成モーダル -->
+      <div v-if="showSecretModal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-6">
+        <div
+          class="bg-gradient-to-b from-sky-900 to-indigo-900 border-4 border-sky-300 rounded-3xl p-6 text-center max-w-md w-full relative drop-shadow-[0_0_30px_rgba(56,189,248,0.8)]">
+          <div class="animate-bounce mb-2 text-5xl">✨🏅✨</div>
+          <h2
+            class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-500 mb-2">
+            ふゆやすみ 達成ボーナス！</h2>
+          <p class="text-sm font-bold text-white mb-6">
+            1/7の時点で宿題を85%以上クリアした君に<br>
+            特別なシークレット車両をプレゼント！！
+          </p>
+          <div class="bg-white border-4 border-sky-400 rounded-2xl p-4 mb-6 relative overflow-hidden">
+            <img :src="secretTrainObj.src" :alt="secretTrainObj.name"
+              class="w-full h-28 object-contain train-img relative z-10">
+            <p class="text-lg font-extrabold text-slate-900 mt-2 relative z-10">{{ secretTrainObj.name }}</p>
+            <p class="text-xs text-sky-700 font-bold mt-0.5">{{ secretTrainObj.desc }}</p>
+          </div>
+          <button @click="showSecretModal = false"
+            class="w-full bg-gradient-to-r from-yellow-400 to-yellow-600 text-slate-900 py-3 rounded-xl font-extrabold text-lg border-2 border-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.6)] hover:brightness-110 active:scale-95 transition-all">
+            受け取る！
+          </button>
+        </div>
+      </div>
+
+      <!-- ガチャの当たり演出ポップアップ -->
+      <div v-if="gachaResult" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6">
+        <div class="bg-white border-4 border-slate-800 rounded-3xl p-6 text-center max-w-sm w-full relative">
+          <div class="text-yellow-400 text-4xl mb-2">✨ ✨ ✨</div>
+          <h3 class="text-lg font-extrabold text-slate-900 mb-1">
+            <span v-if="gachaResult.isNew">あたらしい しんかんせん！</span>
+            <span v-else class="text-sky-600">{{ gachaResult.count }}両目 ゲット！（連結パワーアップ！）</span>
+          </h3>
+          <div class="my-4 p-4 bg-white rounded-2xl border-2 border-slate-300 flex flex-col items-center shadow-inner">
+            <img :src="gachaResult.train.src" :alt="gachaResult.train.name"
+              class="w-full h-28 object-contain train-img mb-2">
+            <span class="font-extrabold text-lg text-slate-900 mt-1">{{ gachaResult.train.name }}</span>
+            <span class="text-xs bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full border border-sky-300 mt-2">
+              {{ gachaResult.train.desc }}
+            </span>
+          </div>
+          <button @click="gachaResult = null"
+            class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold text-sm border-2 border-slate-800 shadow">
+            とじる
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- でんしゃ・しんかんせん図鑑（リアル画像版） -->
+    <section class="mt-6 bg-white border-4 border-slate-800 rounded-3xl p-5 card-shadow w-full">
+      <h2 class="text-md font-bold text-slate-800 flex items-center gap-1.5 mb-1">
+        📖 リアルでんしゃ・しんかんせん図鑑 (ぜん{{ totalTrainCards }}しゅるい)
+      </h2>
+      <p class="text-[9px] text-slate-500 mb-4">タップすると「はっしゃの電車」をえらべるよ！</p>
+
+      <div class="grid grid-cols-2 gap-3 w-full">
+        <div v-for="train in visibleTrains" :key="train.id"
+          @click="isUnlocked(train.id) && selectTrain(train.id)" :class="[
+               isUnlocked(train.id) ? 'bg-white border-slate-300 cursor-pointer hover:border-sky-400' : 'bg-slate-100 border-slate-200 opacity-50',
+               selectedTrainId === train.id && isUnlocked(train.id) ? 'ring-4 ring-yellow-400 border-yellow-500 scale-[1.02] shadow-md' : ''
+             ]"
+          class="border-2 p-2.5 rounded-2xl flex flex-col items-center justify-center relative transition-all overflow-hidden min-h-[115px]">
+
+          <div v-if="isUnlocked(train.id)" class="w-full h-16 flex items-center justify-center">
+            <img :src="train.src" :alt="train.name" class="max-h-16 w-auto train-img">
+          </div>
+          <div v-else class="w-full h-16 flex items-center justify-center text-slate-400 text-2xl">🔒</div>
+
+          <span class="text-[10px] font-extrabold text-slate-800 text-center mt-1 leading-tight">
+            {{ isUnlocked(train.id) ? train.name : '??? (ロック中)' }}
+          </span>
+
+          <div v-if="selectedTrainId === train.id && isUnlocked(train.id)"
+            class="absolute top-1 right-1 bg-yellow-400 text-slate-900 text-[8px] font-black px-1.5 py-0.5 rounded-full border border-slate-900">
+            ★ はっしゃ！
+          </div>
+          <div v-if="isUnlocked(train.id) && getTrainCount(train.id) > 0"
+            class="absolute top-1 left-1 bg-sky-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full border border-sky-700">
+            {{ getTrainCount(train.id) }}両
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- モーダル①: 「しゅっぱつしんこう！！」リアル電車発車モーダル（連結対応） -->
+    <div v-if="showDepartureModal"
+      class="fixed inset-0 bg-sky-950/90 z-50 flex flex-col items-center justify-center p-4 overflow-hidden">
+      <div class="relative z-20 text-center w-full max-w-md">
+        <div class="text-yellow-300 font-extrabold text-2xl mb-1 animate-bounce">
+          🚄 しゅっぱつ しんこう！！
+        </div>
+        <p class="text-white text-xs mb-4 font-bold">
+          ぜんぶクリア！{{ currentDepartTrain.name }}（{{ getTrainCount(currentDepartTrain.id) }}両へんせい）が はっしゃするよ！
+        </p>
+
+        <!-- 白背景の路線ステージでリアル電車が連結して駆け抜ける -->
+        <div class="w-full h-40 my-4 relative flex items-center justify-center overflow-hidden bg-white rounded-3xl border-4 border-slate-800 shadow-2xl">
+          <!-- 線路 -->
+          <div class="absolute inset-x-0 bottom-5 h-2 bg-slate-300 border-y border-slate-400"></div>
+          <div class="flex animate-train-run-pause items-end relative z-10 w-max" v-if="currentDepartTrain">
+            <img :src="currentDepartTrain.src" class="h-28 w-auto train-img" :alt="currentDepartTrain.name">
+            <img v-for="i in Math.max(0, getTrainCount(currentDepartTrain.id) - 1)" :key="i"
+              :src="currentDepartTrain.middleSrc" class="h-28 w-auto train-img" style="margin-left: -4px;"
+              alt="中間車両">
+          </div>
+        </div>
+
+        <button @click="closeDepartureModal"
+          class="mt-4 bg-yellow-400 text-slate-900 font-extrabold text-sm py-3 px-8 rounded-full border-4 border-slate-900 shadow-lg active:scale-95 transition-all">
+          閉じる
+        </button>
+      </div>
+    </div>
+
+    <!-- モーダル②: ボーナス3マイルポップアップ -->
+    <div v-if="showBonusModal"
+      class="fixed inset-0 bg-slate-900/90 z-50 flex flex-col items-center justify-center p-4 overflow-hidden">
+      <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none z-10"></canvas>
+
+      <div
+        class="relative z-20 text-center w-full max-w-sm bg-white border-4 border-slate-800 rounded-3xl p-6 shadow-2xl">
+        <div class="text-yellow-500 font-extrabold text-xl mb-1 animate-bounce">
+          ✨ きょうの しゅくだい ぜんぶクリア！ ✨
+        </div>
+        <div
+          class="text-amber-600 font-extrabold text-lg mb-3 bg-yellow-100 border-2 border-yellow-300 p-2 rounded-2xl">
+          🎁 ボーナス 3マイル プレゼント！
+        </div>
+        <p class="text-slate-700 text-xs mb-4 font-bold">
+          「毎日うんてん」と「とくべつ列車2つ」を ぜんぶクリアしたよ！すごーい！
+        </p>
+
+        <button @click="closeBonusModal"
+          class="mt-2 bg-gradient-to-r from-red-500 to-amber-500 text-white font-extrabold text-sm py-3 px-8 rounded-full border-4 border-slate-900 shadow-lg active:scale-95 transition-all">
+          やったー！ (閉じる)
+        </button>
+      </div>
+    </div>
+
+    <!-- モーダル③: 保護者用パスワード入力モーダル (暗証番号: 0423) -->
+    <div v-if="showPasswordModal" class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+      <div class="bg-white border-4 border-slate-800 rounded-3xl p-5 max-w-xs w-full text-center relative shadow-2xl">
+        <div class="text-3xl mb-1">🔒</div>
+        <h3 class="font-extrabold text-sm text-slate-800">ほごしゃのかたへ</h3>
+        <p class="text-[10px] text-slate-500 mt-1 mb-3 font-bold">
+          「しぎょうしき」をひらくには パスワードを にゅうりょくしてください。
+        </p>
+
+        <div
+          class="bg-slate-100 border-2 border-slate-400 rounded-xl p-2 mb-3 text-center tracking-widest text-xl font-mono font-bold h-10 flex items-center justify-center text-slate-800">
+          {{ passwordInput ? '●'.repeat(passwordInput.length) : 'キー入力' }}
+        </div>
+
+        <p v-if="passwordError" class="text-red-500 text-[10px] font-bold mb-2 animate-bounce">
+          ⚠️ パスワードが ちがいます！
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button v-for="num in ['1','2','3','4','5','6','7','8','9','C','0','✓']" :key="num"
+            @click="handlePinClick(num)"
+            :class="num === '✓' ? 'bg-emerald-500 text-white' : num === 'C' ? 'bg-red-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'"
+            class="py-2.5 rounded-xl border-2 border-slate-800 font-extrabold text-sm active:scale-95 transition-all shadow-sm">
+            {{ num }}
+          </button>
+        </div>
+
+        <button @click="closePasswordModal"
+          class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 rounded-xl font-bold text-xs border border-slate-400">
+          キャンセル
+        </button>
+      </div>
+    </div>
+
+    <!-- フッター -->
+    <footer class="mt-8 text-center text-xs text-slate-400">
+      <p>つくった人: ぐるぐる君 🌀</p>
+      <p class="mt-1">© 2026-2027 ふゆやすみ しゅくだい しんかんせん</p>
+    </footer>
+
+  </div>
+
+  <script>
+    const { createApp, ref, computed, onMounted, watch } = Vue;
+
+    const STORAGE_KEY = 'shinkansen_winter_homework_data_v1';
+
+    createApp({
+      setup() {
+        const audioStarted = ref(false);
+        const currentTab = ref('daily');
+        const selectedDate = ref('2026-12-25');
+        const isRunning = ref(false);
+        const selectedTrainId = ref('hayabusa');
+
+        // モーダル表示フラグ
+        const showDepartureModal = ref(false);
+        const showBonusModal = ref(false);
+
+        // パスワード保護関連 (しぎょうしきタブのみ保護 / 宿題スタンプはロックなし)
+        const showPasswordModal = ref(false);
+        const targetProtectedTab = ref(null);
+        const passwordInput = ref('');
+        const passwordError = ref(false);
+        const unlockedTabs = ref({ baggage: false });
+
+        // 宿題データ
+        const dailyLogs = ref({});
+        const specialLogs = ref({});
+        const dailyBonusClaimed = ref({});
+
+        // 宿題スタンプ（チャレンジカード4回、読書4回、めあて・年賀状・ふり返り各1回）
+        const missions = ref({
+          challengeCard: 0,
+          reading: 0,
+          meateCard: 0,
+          nengajoCard: 0,
+          furikaeriCard: 0
+        });
+
+        // 3学期始業式（1/8）の持ち物チェック
+        const luggage = ref([
+          { name: '冬休みの宿題', icon: '📝', sub: 'ぜんぶ そろってる？', checked: false },
+          { name: '筆記用具', icon: '✏️', sub: 'えんぴつ・けしごむ', checked: false },
+          { name: '連絡帳', icon: '📓', sub: '毎日セット', checked: false },
+          { name: '上靴 (うわぐつ)', icon: '👟', sub: 'よごれ・サイズ確認！', checked: false },
+          { name: '体育館シューズ', icon: '👟', sub: 'わすれずに！', checked: false },
+          { name: '座布団', icon: '🪑', sub: 'わすれずに！', checked: false },
+          { name: 'タブレット', icon: '💻', sub: '100%じゅうでん！', checked: false },
+          { name: '充電コード', icon: '🔌', sub: 'タブレットといっしょに', checked: false },
+          { name: 'プリントファイル', icon: '📁', sub: '中身を抜いて空にする', checked: false },
+          { name: 'なわとび', icon: '🤸', sub: '3学期もつかうよ！', checked: false }
+        ]);
+
+        const points = ref(0);
+        const collectedTrains = ref(['hayabusa']);
+        const gachaResult = ref(null);
+        const hasClaimedSecretTrain = ref(false);
+        const showSecretModal = ref(false);
+
+        // とくべつ列車（4種類から日替わりで2つ登場）
+        const specialCatalog = {
+          jump: {
+            icon: '🤸',
+            title: 'なわとび',
+            desc: 'げんきいっぱい なわとびに チャレンジしよう！',
+            badgeClass: 'bg-orange-100 text-orange-700 border-orange-300',
+            activeClass: 'bg-orange-500 border-orange-600 text-white scale-110'
+          },
+          drill: {
+            icon: '💻',
+            title: 'ドリルパーク',
+            desc: 'こくご・かんじ・さんすう！じかんをきめて とりくもう！',
+            badgeClass: 'bg-blue-100 text-blue-700 border-blue-300',
+            activeClass: 'bg-blue-500 border-blue-600 text-white scale-110'
+          },
+          typing: {
+            icon: '⌨️',
+            title: 'タイピング',
+            desc: 'ドリルパークのあとに 10ぷんまで チャレンジしよう！',
+            badgeClass: 'bg-indigo-100 text-indigo-700 border-indigo-300',
+            activeClass: 'bg-indigo-500 border-indigo-600 text-white scale-110'
+          },
+          koma: {
+            icon: '🌀',
+            title: 'コマ回し',
+            desc: 'うまく まわせるかな？おしょうがつあそび＆うんどう！',
+            badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-300',
+            activeClass: 'bg-emerald-500 border-emerald-600 text-white scale-110'
+          }
+        };
+
+        // 6パターンのペア（14日間で4種すべてが均等に7回ずつ登場）
+        const specialPairPatterns = [
+          ['jump', 'drill'],
+          ['typing', 'koma'],
+          ['jump', 'typing'],
+          ['drill', 'koma'],
+          ['jump', 'koma'],
+          ['drill', 'typing']
+        ];
+
+        // リアル画像版の電車データベース（通常34種 ＋ シークレット1種）
+        const trainList = [
+          { id: 'l0', name: 'L0系 リニアモーターカー (シークレット)', src: 'images/l0.jpg', middleSrc: 'images/l0_middle.jpg', desc: '時速500kmでういてはしる ゆめの超特急！', secret: true },
+          { id: 'hayabusa', name: 'E5系 はやぶさ', src: 'images/hayabusa.jpg', middleSrc: 'images/hayabusa_middle.jpg', desc: '最高時速320kmのグリーン超特急！' },
+          { id: 'komachi', name: 'E6系 こまち', src: 'images/komachi.jpg', middleSrc: 'images/komachi_middle.jpg', desc: '茜色に輝くミニ新幹線！' },
+          { id: 'n700s', name: 'N700S のぞみ', src: 'images/n700s.jpg', middleSrc: 'images/n700s_middle.jpg', desc: 'さいしんの東海道・山陽新幹線！' },
+          { id: 'e7', name: 'E7系 かがやき', src: 'images/e7.jpg', middleSrc: 'images/e7_middle.jpg', desc: 'かっこいいブルーの北陸新幹線！' },
+          { id: 'doctor_yellow', name: 'ドクターイエロー', src: 'images/doctor_yellow.jpg', middleSrc: 'images/doctor_yellow_middle.jpg', desc: 'みつかるとラッキー！幸せの黄色い新幹線' },
+          { id: 'e8', name: 'E8系 つばさ', src: 'images/e8_tsubasa_head.jpg', middleSrc: 'images/e8_middle.jpg', desc: 'あたらしくてかっこいい山形新幹線！' },
+          { id: '800', name: '800系 つばめ', src: 'images/800_tsubame_head.jpg', middleSrc: 'images/800_middle.jpg', desc: 'きゅうしゅうをはしる白い新幹線！' },
+          { id: '500', name: '500系 こだま', src: 'images/500_kodama_head.jpg', middleSrc: 'images/500_middle.jpg', desc: 'まるくてながーいロケット型新幹線！' },
+          { id: '0kei', name: '0系 しんかんせん', src: 'images/0kei.jpg', middleSrc: 'images/0kei_middle.jpg', desc: 'だんごっぱなの元祖しんかんせん！' },
+          { id: '300kei', name: '300系 のぞみ', src: 'images/300kei.jpg', middleSrc: 'images/300kei_middle.jpg', desc: 'てつかめんの初代「のぞみ」！' },
+          { id: 'kamome', name: 'N700S かもめ', src: 'images/kamome.jpg', middleSrc: 'images/kamome_middle.jpg', desc: 'あかいラインの西九州新幹線！' },
+          { id: 'alfax', name: 'ALFA-X (アルファエックス)', src: 'images/alfax.jpg', middleSrc: 'images/alfax_middle.jpg', desc: '超ロングノーズのみらいのテスト車両！' },
+          { id: 'e10', name: 'E10系 しんかんせん', src: 'images/e10.jpg', middleSrc: 'images/e10_middle.jpg', desc: '2030年デビューよていの みらいの新幹線！' },
+          { id: 'luna_azure', name: 'ルナ・アズール', src: 'images/luna_azure.jpg', middleSrc: 'images/luna_azure_middle.jpg', desc: 'みらいのしんがた 夜行とっきゅう！' },
+          { id: 'yamanote', name: 'E235系 山手線', src: 'images/yamanote.jpg', middleSrc: 'images/yamanote_middle.jpg', desc: 'ぐるぐるまわる みどりのでんしゃ！' },
+          { id: 'midosuji', name: '大阪メトロ 御堂筋線', src: 'images/midosuji.jpg', middleSrc: 'images/midosuji_middle.jpg', desc: 'おおさかをはしる あかいちかてつ！' },
+          { id: '225', name: '225系 新快速', src: 'images/225_shinkaisoku_head.jpg', middleSrc: 'images/225_middle.jpg', desc: 'かんさいをはしる はやくてべんりな電車！' },
+          { id: 'nex', name: '成田エクスプレス', src: 'images/nex_head.jpg', middleSrc: 'images/nex_middle.jpg', desc: 'くうこうへむかう かっこいい特急！' },
+          { id: 'azusa', name: 'E353系 特急あずさ', src: 'images/azusa_head.jpg', middleSrc: 'images/azusa_middle.jpg', desc: 'やまをこえていく中央線の特急！' },
+          { id: 'kounotori', name: '287系 特急こうのとり', src: 'images/kounotori.jpg', middleSrc: 'images/kounotori_middle.jpg', desc: 'しろくてスマートな特急列車！' },
+          { id: 'skyliner', name: '京成スカイライナー', src: 'images/skyliner.jpg', middleSrc: 'images/skyliner_middle.jpg', desc: '時速160kmでくうこうへいくよ！' },
+          { id: 'spacia', name: '特急スペーシア', src: 'images/spacia.jpg', middleSrc: 'images/spacia_middle.jpg', desc: 'にっこうへいく にんきの特急！' },
+          { id: 'spacia_x', name: 'スペーシア X', src: 'images/spacia_x.jpg', middleSrc: 'images/spacia_x_middle.jpg', desc: 'まっしろでかっこいい さいしん特急！' },
+          { id: 'redarrow', name: '特急ニューレッドアロー', src: 'images/redarrow.jpg', middleSrc: 'images/redarrow_middle.jpg', desc: 'ちちぶへいく あかいラインの特急！' },
+          { id: 'laview', name: '特急ラビュー', src: 'images/laview.jpg', middleSrc: 'images/laview_middle.jpg', desc: 'おおきなまどの ぎんいろでんしゃ！' },
+          { id: 'rapiit', name: '南海 特急ラピート', src: 'images/rapiit.jpg', middleSrc: 'images/rapiit_middle.jpg', desc: 'まるいまどの 鉄人みたいな超特急！' },
+          { id: 'romancecar', name: 'ロマンスカー GSE', src: 'images/romancecar.jpg', middleSrc: 'images/romancecar_middle.jpg', desc: 'まえがよくみえる てんぼうしゃ！' },
+          { id: 'hinotori', name: '近鉄 特急ひのとり', src: 'images/hinotori.jpg', middleSrc: 'images/hinotori_middle.jpg', desc: 'まっかでかっこいい ごうか特急！' },
+          { id: 'shimakaze', name: '近鉄 特急しまかぜ', src: 'images/shimakaze.jpg', middleSrc: 'images/shimakaze_middle.jpg', desc: 'あおとしろの かんこう特急！' },
+          { id: 'saphir', name: 'サフィール踊り子', src: 'images/saphir.jpg', middleSrc: 'images/saphir_middle.jpg', desc: 'うみいろの ごうかリゾート特急！' },
+          { id: 'yufuin', name: 'ゆふいんの森', src: 'images/yufuin.jpg', middleSrc: 'images/yufuin_middle.jpg', desc: 'もりをはしる みどりのリゾート特急！' },
+          { id: 'sunrise', name: 'サンライズエクスプレス', src: 'images/sunrise.jpg', middleSrc: 'images/sunrise_middle.jpg', desc: 'よるにはしる 2かいだての寝台特急！' },
+          { id: 'yakumo', name: '新型273系 やくも', src: 'images/yakumo.jpg', middleSrc: 'images/yakumo_middle.jpg', desc: 'ブロンズいろの あたらしい特急！' },
+          { id: 'hc85', name: 'HC85系 特急ひだ', src: 'images/hc85.jpg', middleSrc: 'images/hc85_middle.jpg', desc: 'ハイブリッドで はしる最新特急！' }
+        ];
+
+        const secretTrainObj = trainList.find(t => t.id === 'l0');
+        const totalTrainCards = computed(() => trainList.filter(t => !t.secret || isUnlocked(t.id)).length);
+        const visibleTrains = computed(() => trainList.filter(t => !t.secret || isUnlocked(t.id)));
+        const uniqueCollectedCount = computed(() => new Set(collectedTrains.value).size);
+
+        // --- 音声エンジン (Web Audio API) ---
+        let audioCtx = null;
+        const initAudio = () => {
+          if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          audioStarted.value = true;
+        };
+
+        const startAudio = () => {
+          initAudio();
+          playTrainWhistle();
+        };
+
+        const playBeep = (freq, duration, type = 'sine') => {
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        };
+
+        const playStampSound = () => {
+          if (!audioCtx) return;
+          playBeep(800, 0.05, 'triangle');
+          setTimeout(() => { playBeep(1200, 0.08, 'sine'); }, 40);
+        };
+
+        const playFanfare = () => {
+          if (!audioCtx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, index) => {
+            setTimeout(() => { playBeep(freq, 0.15, 'sine'); }, index * 100);
+          });
+        };
+
+        const playTrainWhistle = () => {
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(660, now);
+          osc2.type = 'sawtooth';
+          osc2.frequency.setValueAtTime(880, now);
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1200, now);
+
+          gain.gain.setValueAtTime(0, now);
+          gain.gain.linearRampToValueAtTime(0.1, now + 0.1);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.4);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 0.8);
+          osc2.stop(now + 0.8);
+        };
+
+        const playChugChug = () => {
+          if (!audioCtx) return;
+          for (let i = 0; i < 4; i++) {
+            setTimeout(() => {
+              playBeep(120, 0.05, 'triangle');
+              setTimeout(() => { playBeep(90, 0.05, 'triangle'); }, 60);
+            }, i * 300);
+          }
+        };
+
+        // タブ切替（宿題スタンプはロックなし、しぎょうしきのみパスワード: 0423）
+        const switchTab = (tabName) => {
+          if (tabName === 'baggage') {
+            if (unlockedTabs.value.baggage) {
+              currentTab.value = tabName;
+            } else {
+              targetProtectedTab.value = tabName;
+              passwordInput.value = '';
+              passwordError.value = false;
+              showPasswordModal.value = true;
+            }
+          } else {
+            currentTab.value = tabName;
+          }
+        };
+
+        const handlePinClick = (val) => {
+          initAudio();
+          if (val === 'C') {
+            passwordInput.value = '';
+            passwordError.value = false;
+          } else if (val === '✓') {
+            verifyPassword();
+          } else {
+            if (passwordInput.value.length < 4) {
+              passwordInput.value += val;
+              passwordError.value = false;
+              if (passwordInput.value.length === 4) {
+                verifyPassword();
+              }
+            }
+          }
+        };
+
+        const verifyPassword = () => {
+          if (passwordInput.value === '0423') {
+            unlockedTabs.value[targetProtectedTab.value] = true;
+            currentTab.value = targetProtectedTab.value;
+            showPasswordModal.value = false;
+            passwordInput.value = '';
+            passwordError.value = false;
+            playFanfare();
+          } else {
+            passwordError.value = true;
+            passwordInput.value = '';
+            playBeep(200, 0.2, 'sawtooth');
+          }
+        };
+
+        const closePasswordModal = () => {
+          showPasswordModal.value = false;
+          passwordInput.value = '';
+          passwordError.value = false;
+        };
+
+        // 冬休み期間：2026年12月25日(金)〜2027年1月7日(木)（14日間）
+        const generateWinterDays = () => {
+          const days = [];
+          const startDate = new Date(2026, 11, 25); // 2026-12-25
+          const endDate = new Date(2027, 0, 7);     // 2027-01-07
+
+          for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const dateStr = `${yyyy}-${mm}-${dd}`;
+            days.push({ date: dateStr, isCompleted: false });
+          }
+          return days;
+        };
+
+        const daysList = ref(generateWinterDays());
+
+        const getDayIndex = (dateStr) => {
+          return daysList.value.findIndex(d => d.date === dateStr);
+        };
+
+        const isFutureDate = (dateStr) => {
+          if (!dateStr) return false;
+          const today = new Date();
+          const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+          return dateStr > todayStr;
+        };
+
+        // 日替わりで2つの特別列車タイプを返す
+        const getSpecialTypes = (dateStr) => {
+          const index = getDayIndex(dateStr);
+          if (index === -1) return ['jump', 'drill'];
+          return specialPairPatterns[index % specialPairPatterns.length];
+        };
+
+        const getSpecialIconsBadge = (dateStr) => {
+          const types = getSpecialTypes(dateStr);
+          return types.map(t => specialCatalog[t].icon).join('');
+        };
+
+        const formatMonth = (dateStr) => parseInt(dateStr.split('-')[1]) + 'がつ';
+        const formatDay = (dateStr) => parseInt(dateStr.split('-')[2]);
+
+        const formatFullDate = (dateStr) => {
+          if (!dateStr) return '';
+          const parts = dateStr.split('-');
+          const d = new Date(parts[0], parts[1] - 1, parts[2]);
+          const dayOfWeeks = ['にち', 'げつ', 'か', 'すい', 'もく', 'きん', 'ど'];
+          return `${parseInt(parts[1])}がつ ${parseInt(parts[2])}にち (${dayOfWeeks[d.getDay()]})`;
+        };
+
+        const getDayOfWeek = (dateStr) => {
+          const parts = dateStr.split('-');
+          const d = new Date(parts[0], parts[1] - 1, parts[2]);
+          return ['にち', 'げつ', 'か', 'すい', 'もく', 'きん', 'ど'][d.getDay()];
+        };
+
+        const getDayClass = (dateStr) => {
+          const parts = dateStr.split('-');
+          const day = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+          if (day === 0 || dateStr === '2027-01-01') return 'bg-red-100 text-red-600';
+          if (day === 6) return 'bg-blue-100 text-blue-600';
+          return 'bg-slate-100 text-slate-600';
+        };
+
+        // 毎日うんてん5項目の完了判定
+        const isDailyOnlyCompleted = computed(() => {
+          const log = dailyLogs.value[selectedDate.value];
+          if (!log) return false;
+          return !!(log.skill && log.math && log.nobira && log.diary && log.rhythmCard);
+        });
+
+        // とくべつ列車（その日の2つ）の完了判定
+        const isSpecialCompleted = (dateStr) => {
+          const types = getSpecialTypes(dateStr);
+          const log = specialLogs.value[dateStr];
+          if (!log) return false;
+          return types.every(t => !!log[t]);
+        };
+
+        // その日の全課題（毎日5項目＋特別列車2項目）完了判定
+        const isDayFullCompleted = computed(() => {
+          return isDailyOnlyCompleted.value && isSpecialCompleted(selectedDate.value);
+        });
+
+        const isDailyAllCompleted = computed(() => isDailyOnlyCompleted.value);
+
+        const updateDayCompletionStatus = () => {
+          const dayObj = daysList.value.find(d => d.date === selectedDate.value);
+          if (dayObj) {
+            dayObj.isCompleted = isDayFullCompleted.value;
+          }
+        };
+
+        // 毎日＆特別2つが揃った瞬間にボーナス3マイル＆紙吹雪
+        const checkAndTriggerFullBonus = () => {
+          if (isFutureDate(selectedDate.value)) return;
+          const isFullNow = isDayFullCompleted.value;
+          const wasClaimed = !!dailyBonusClaimed.value[selectedDate.value];
+
+          if (isFullNow && !wasClaimed) {
+            points.value += 3;
+            dailyBonusClaimed.value[selectedDate.value] = true;
+            showBonusModal.value = true;
+            playFanfare();
+            setTimeout(() => { startConfetti(); }, 100);
+          } else if (!isFullNow && wasClaimed) {
+            points.value = Math.max(0, points.value - 3);
+            dailyBonusClaimed.value[selectedDate.value] = false;
+          }
+        };
+
+        const getDailyStatus = (item) => {
+          if (!dailyLogs.value[selectedDate.value]) return false;
+          return !!dailyLogs.value[selectedDate.value][item];
+        };
+
+        const toggleDaily = (item) => {
+          if (isFutureDate(selectedDate.value)) return;
+          initAudio();
+          if (!dailyLogs.value[selectedDate.value]) {
+            dailyLogs.value[selectedDate.value] = { skill: false, math: false, nobira: false, diary: false, rhythmCard: false };
+          }
+
+          const curr = dailyLogs.value[selectedDate.value][item];
+          dailyLogs.value[selectedDate.value][item] = !curr;
+          playStampSound();
+
+          if (!curr) {
+            points.value += 1;
+          } else {
+            points.value = Math.max(0, points.value - 1);
+          }
+
+          updateDayCompletionStatus();
+          checkAndTriggerFullBonus();
+          saveToLocalStorage();
+        };
+
+        const getSpecialStatus = (item) => {
+          if (!specialLogs.value[selectedDate.value]) return false;
+          return !!specialLogs.value[selectedDate.value][item];
+        };
+
+        const toggleSpecial = (item) => {
+          if (isFutureDate(selectedDate.value)) return;
+          initAudio();
+          if (!specialLogs.value[selectedDate.value]) {
+            specialLogs.value[selectedDate.value] = { jump: false, drill: false, typing: false, koma: false };
+          }
+
+          const curr = specialLogs.value[selectedDate.value][item];
+          specialLogs.value[selectedDate.value][item] = !curr;
+          playStampSound();
+
+          if (!curr) {
+            points.value += 2;
+          } else {
+            points.value = Math.max(0, points.value - 2);
+          }
+
+          updateDayCompletionStatus();
+          checkAndTriggerFullBonus();
+          saveToLocalStorage();
+        };
+
+        const departTrain = () => {
+          if (!isDailyAllCompleted.value || isFutureDate(selectedDate.value)) return;
+          initAudio();
+
+          showDepartureModal.value = true;
+          playTrainWhistle();
+          playChugChug();
+          saveToLocalStorage();
+        };
+
+        const closeDepartureModal = () => {
+          showDepartureModal.value = false;
+        };
+
+        const closeBonusModal = () => {
+          showBonusModal.value = false;
+        };
+
+        // 紙吹雪アニメーション
+        const startConfetti = () => {
+          const canvas = document.getElementById('confetti-canvas');
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+
+          const particles = [];
+          const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#facc15'];
+
+          for (let i = 0; i < 70; i++) {
+            particles.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height - canvas.height,
+              size: Math.random() * 8 + 4,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              speedY: Math.random() * 3 + 2,
+              speedX: Math.random() * 2 - 1,
+              angle: Math.random() * 360
+            });
+          }
+
+          function render() {
+            if (!showBonusModal.value && !showSecretModal.value) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+              p.y += p.speedY;
+              p.x += p.speedX;
+              p.angle += 2;
+              if (p.y > canvas.height) {
+                p.y = -10;
+                p.x = Math.random() * canvas.width;
+              }
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.angle * Math.PI) / 180);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+              ctx.restore();
+            });
+            requestAnimationFrame(render);
+          }
+          render();
+        };
+
+        // 宿題スタンプ（回数制：チャレンジカード4回、読書4回）
+        const changeMissionCount = (key, delta) => {
+          initAudio();
+          const maxMap = { challengeCard: 4, reading: 4 };
+          const curr = missions.value[key] || 0;
+          const max = maxMap[key];
+          const next = Math.max(0, Math.min(max, curr + delta));
+
+          if (next !== curr) {
+            missions.value[key] = next;
+            playStampSound();
+            if (next === max) {
+              points.value += 10;
+              playFanfare();
+            } else if (curr === max && next < max) {
+              points.value = Math.max(0, points.value - 10);
+            }
+            saveToLocalStorage();
+          }
+        };
+
+        // 宿題スタンプ（1回制：めあて・年賀状・ふり返り）
+        const toggleSingleMission = (key) => {
+          initAudio();
+          const curr = missions.value[key] || 0;
+          if (curr === 0) {
+            missions.value[key] = 1;
+            points.value += 5;
+            playFanfare();
+          } else {
+            missions.value[key] = 0;
+            points.value = Math.max(0, points.value - 5);
+            playStampSound();
+          }
+          saveToLocalStorage();
+        };
+
+        const toggleLuggage = (index) => {
+          initAudio();
+          luggage.value[index].checked = !luggage.value[index].checked;
+          playStampSound();
+          if (luggage.value[index].checked) {
+            points.value += 1;
+          } else {
+            points.value = Math.max(0, points.value - 1);
+          }
+          saveToLocalStorage();
+        };
+
+        const totalMissionsCount = computed(() => {
+          const dailyTotal = daysList.value.length * 5;
+          const specialTotal = daysList.value.length * 2;
+          const stampTotal = 4 + 4 + 1 + 1 + 1; // 11
+          const luggageTotal = luggage.value.length; // 10
+          return dailyTotal + specialTotal + stampTotal + luggageTotal;
+        });
+
+        const completedMissionsCount = computed(() => {
+          let count = 0;
+          daysList.value.forEach(day => {
+            const dLog = dailyLogs.value[day.date];
+            if (dLog) {
+              if (dLog.skill) count++;
+              if (dLog.math) count++;
+              if (dLog.nobira) count++;
+              if (dLog.diary) count++;
+              if (dLog.rhythmCard) count++;
+            }
+            const types = getSpecialTypes(day.date);
+            const sLog = specialLogs.value[day.date];
+            if (sLog) {
+              types.forEach(t => { if (sLog[t]) count++; });
+            }
+          });
+          count += missions.value.challengeCard || 0;
+          count += missions.value.reading || 0;
+          count += missions.value.meateCard || 0;
+          count += missions.value.nengajoCard || 0;
+          count += missions.value.furikaeriCard || 0;
+          luggage.value.forEach(item => { if (item.checked) count++; });
+          return count;
+        });
+
+        const totalProgress = computed(() => {
+          if (totalMissionsCount.value === 0) return 0;
+          return Math.round((completedMissionsCount.value / totalMissionsCount.value) * 100);
+        });
+
+        const selectDate = (date) => {
+          selectedDate.value = date;
+          if (!dailyLogs.value[date]) {
+            dailyLogs.value[date] = { skill: false, math: false, nobira: false, diary: false, rhythmCard: false };
+          }
+          if (!specialLogs.value[date]) {
+            specialLogs.value[date] = { jump: false, drill: false, typing: false, koma: false };
+          }
+        };
+
+        const selectTrain = (id) => {
+          if (isUnlocked(id)) {
+            selectedTrainId.value = id;
+            saveToLocalStorage();
+          }
+        };
+
+        const isUnlocked = (trainId) => collectedTrains.value.includes(trainId);
+        const getTrainCount = (trainId) => collectedTrains.value.filter(id => id === trainId).length;
+
+        const currentDepartTrain = computed(() => {
+          return trainList.find(x => x.id === selectedTrainId.value) || trainList.find(x => x.id === 'hayabusa');
+        });
+
+        // ガチャ（50%で未所持優先、重複時は両数アップ）
+        const spinGacha = () => {
+          if (points.value < 10) return;
+          initAudio();
+          points.value -= 10;
+
+          let winTrain = null;
+          const normalTrains = trainList.filter(t => !t.secret);
+          const unownedTrains = normalTrains.filter(t => !collectedTrains.value.includes(t.id));
+
+          if (unownedTrains.length > 0 && Math.random() < 0.5) {
+            const idx = Math.floor(Math.random() * unownedTrains.length);
+            winTrain = unownedTrains[idx];
+          } else {
+            const idx = Math.floor(Math.random() * normalTrains.length);
+            winTrain = normalTrains[idx];
+          }
+
+          const isNew = !collectedTrains.value.includes(winTrain.id);
+          collectedTrains.value.push(winTrain.id);
+          if (isNew) {
+            selectedTrainId.value = winTrain.id;
+          }
+
+          gachaResult.value = {
+            train: winTrain,
+            isNew,
+            count: getTrainCount(winTrain.id)
+          };
+          playFanfare();
+          saveToLocalStorage();
+        };
+
+        const winterDays = computed(() => daysList.value);
+
+        const saveToLocalStorage = () => {
+          const data = {
+            dailyLogs: dailyLogs.value,
+            specialLogs: specialLogs.value,
+            dailyBonusClaimed: dailyBonusClaimed.value,
+            missions: missions.value,
+            luggage: luggage.value,
+            points: points.value,
+            hasClaimedSecretTrain: hasClaimedSecretTrain.value,
+            collectedTrains: collectedTrains.value,
+            selectedTrainId: selectedTrainId.value,
+            daysList: daysList.value
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        };
+
+        // 達成ボーナス（1/7以降かつ達成率85%以上でシークレットL0系リニアをプレゼント）
+        const checkSecretTrain = () => {
+          if (hasClaimedSecretTrain.value) return;
+          const now = new Date();
+          const targetDate = new Date(2027, 0, 7); // 2027-01-07
+          if (now >= targetDate && totalProgress.value >= 85) {
+            hasClaimedSecretTrain.value = true;
+            showSecretModal.value = true;
+            collectedTrains.value.push('l0');
+            selectedTrainId.value = 'l0';
+            saveToLocalStorage();
+            playFanfare();
+            setTimeout(() => { startConfetti(); }, 100);
+          }
+        };
+
+        watch(totalProgress, () => {
+          checkSecretTrain();
+        });
+
+        const loadFromLocalStorage = () => {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            try {
+              const data = JSON.parse(saved);
+              dailyLogs.value = data.dailyLogs || {};
+              specialLogs.value = data.specialLogs || {};
+              dailyBonusClaimed.value = data.dailyBonusClaimed || {};
+              missions.value = {
+                challengeCard: 0,
+                reading: 0,
+                meateCard: 0,
+                nengajoCard: 0,
+                furikaeriCard: 0,
+                ...(data.missions || {})
+              };
+              if (data.luggage && data.luggage.length === luggage.value.length) {
+                luggage.value = data.luggage;
+              }
+              points.value = data.points || 0;
+              if (data.collectedTrains && data.collectedTrains.length > 0) {
+                collectedTrains.value = data.collectedTrains;
+              }
+              selectedTrainId.value = data.selectedTrainId || 'hayabusa';
+              hasClaimedSecretTrain.value = data.hasClaimedSecretTrain || false;
+              if (data.daysList && data.daysList.length === daysList.value.length) {
+                daysList.value = data.daysList;
+              }
+            } catch (e) {
+              console.error('Data load error', e);
+            }
+          }
+        };
+
+        onMounted(() => {
+          loadFromLocalStorage();
+          checkSecretTrain();
+          showDepartureModal.value = false;
+          showBonusModal.value = false;
+
+          const today = new Date();
+          const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+          selectedDate.value = (todayStr >= '2026-12-25' && todayStr <= '2027-01-07') ? todayStr : '2026-12-25';
+
+          if (!dailyLogs.value[selectedDate.value]) {
+            dailyLogs.value[selectedDate.value] = { skill: false, math: false, nobira: false, diary: false, rhythmCard: false };
+          }
+          if (!specialLogs.value[selectedDate.value]) {
+            specialLogs.value[selectedDate.value] = { jump: false, drill: false, typing: false, koma: false };
+          }
+        });
+
+        return {
+          audioStarted,
+          startAudio,
+          currentTab,
+          selectedDate,
+          winterDays,
+          dailyLogs,
+          specialLogs,
+          specialCatalog,
+          missions,
+          luggage,
+          points,
+          collectedTrains,
+          uniqueCollectedCount,
+          trainList,
+          visibleTrains,
+          secretTrainObj,
+          totalTrainCards,
+          gachaResult,
+          showSecretModal,
+          hasClaimedSecretTrain,
+          totalProgress,
+          completedMissionsCount,
+          totalMissionsCount,
+          isRunning,
+          showDepartureModal,
+          showBonusModal,
+          selectedTrainId,
+          currentDepartTrain,
+
+          showPasswordModal,
+          targetProtectedTab,
+          passwordInput,
+          passwordError,
+          switchTab,
+          handlePinClick,
+          closePasswordModal,
+
+          isFutureDate,
+          getSpecialTypes,
+          getSpecialIconsBadge,
+          isSpecialCompleted,
+          selectDate,
+          formatMonth,
+          formatDay,
+          formatFullDate,
+          getDayOfWeek,
+          getDayClass,
+
+          getDailyStatus,
+          toggleDaily,
+          getSpecialStatus,
+          toggleSpecial,
+          isDailyAllCompleted,
+          departTrain,
+          closeDepartureModal,
+          closeBonusModal,
+          selectTrain,
+
+          changeMissionCount,
+          toggleSingleMission,
+          toggleLuggage,
+          spinGacha,
+          isUnlocked,
+          getTrainCount
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+
+</html>
