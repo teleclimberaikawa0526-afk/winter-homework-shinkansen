@@ -388,7 +388,7 @@
         <div v-else class="space-y-4 w-full">
           <div class="bg-yellow-100 border-4 border-yellow-400 rounded-2xl p-3 text-center w-full">
             <h3 class="font-extrabold text-sm text-yellow-900">⚡ きょうの とくべつ列車（2つ）</h3>
-            <p class="text-[10px] text-yellow-800 mt-0.5">なわとび・ドリルパーク・タイピング・コマ回しから 2つとうじょう！</p>
+            <p class="text-[10px] text-yellow-800 mt-0.5">ドリルパーク・タイピング・コマ回しから 2つとうじょう！</p>
           </div>
 
           <div v-for="specialKey in getSpecialTypes(selectedDate)" :key="specialKey"
@@ -416,7 +416,7 @@
 
         <div
           class="mt-6 text-center text-[10px] text-orange-700 font-bold bg-orange-100 p-2.5 rounded-xl border border-orange-200 w-full">
-          ⭐ 毎日うんてんと とくべつ列車2つを ぜんぶクリアすると ボーナス3マイル！
+          ⭐ とくべつ列車は やるたびに 2マイルもらえる おまけチャレンジだよ！
         </div>
       </div>
     </div>
@@ -749,7 +749,7 @@
           🎁 ボーナス 3マイル プレゼント！
         </div>
         <p class="text-slate-700 text-xs mb-4 font-bold">
-          「毎日うんてん」と「とくべつ列車2つ」を ぜんぶクリアしたよ！すごーい！
+          「毎日うんてん」を ぜんぶクリアしたよ！すごーい！
         </p>
 
         <button @click="closeBonusModal"
@@ -859,15 +859,8 @@
         const hasClaimedSecretTrain = ref(false);
         const showSecretModal = ref(false);
 
-        // とくべつ列車（4種類から日替わりで2つ登場）
+        // とくべつ列車（3種類から日替わりで2つ登場：なわとび除外）
         const specialCatalog = {
-          jump: {
-            icon: '🤸',
-            title: 'なわとび',
-            desc: 'げんきいっぱい なわとびに チャレンジしよう！',
-            badgeClass: 'bg-orange-100 text-orange-700 border-orange-300',
-            activeClass: 'bg-orange-500 border-orange-600 text-white scale-110'
-          },
           drill: {
             icon: '💻',
             title: 'ドリルパーク',
@@ -891,17 +884,14 @@
           }
         };
 
-        // 6パターンのペア（14日間で4種すべてが均等に7回ずつ登場）
+        // 3パターンのペア（3日周期で均等に登場）
         const specialPairPatterns = [
-          ['jump', 'drill'],
+          ['drill', 'typing'],
           ['typing', 'koma'],
-          ['jump', 'typing'],
-          ['drill', 'koma'],
-          ['jump', 'koma'],
-          ['drill', 'typing']
+          ['drill', 'koma']
         ];
 
-        // リアル画像版の電車データベース（通常34種 ＋ シークレット1種）
+        // リアル画像版の電車データベース（全20種類：通常19種 ＋ シークレット1種）
         const trainList = [
           { id: 'l0', name: 'L0系 リニアモーターカー (シークレット)', src: 'images/l0.jpg', middleSrc: 'images/l0_middle.jpg', desc: '時速500kmでういてはしる ゆめの超特急！', secret: true },
           { id: 'hayabusa', name: 'E5系 はやぶさ', src: 'images/hayabusa.jpg', middleSrc: 'images/hayabusa_middle.jpg', desc: '最高時速320kmのグリーン超特急！' },
@@ -910,34 +900,19 @@
           { id: 'e7', name: 'E7系 かがやき', src: 'images/e7.jpg', middleSrc: 'images/e7_middle.jpg', desc: 'かっこいいブルーの北陸新幹線！' },
           { id: 'doctor_yellow', name: 'ドクターイエロー', src: 'images/doctor_yellow.jpg', middleSrc: 'images/doctor_yellow_middle.jpg', desc: 'みつかるとラッキー！幸せの黄色い新幹線' },
           { id: 'e8', name: 'E8系 つばさ', src: 'images/e8_tsubasa_head.jpg', middleSrc: 'images/e8_middle.jpg', desc: 'あたらしくてかっこいい山形新幹線！' },
-          { id: '800', name: '800系 つばめ', src: 'images/800_tsubame_head.jpg', middleSrc: 'images/800_middle.jpg', desc: 'きゅうしゅうをはしる白い新幹線！' },
           { id: '500', name: '500系 こだま', src: 'images/500_kodama_head.jpg', middleSrc: 'images/500_middle.jpg', desc: 'まるくてながーいロケット型新幹線！' },
           { id: '0kei', name: '0系 しんかんせん', src: 'images/0kei.jpg', middleSrc: 'images/0kei_middle.jpg', desc: 'だんごっぱなの元祖しんかんせん！' },
-          { id: '300kei', name: '300系 のぞみ', src: 'images/300kei.jpg', middleSrc: 'images/300kei_middle.jpg', desc: 'てつかめんの初代「のぞみ」！' },
           { id: 'kamome', name: 'N700S かもめ', src: 'images/kamome.jpg', middleSrc: 'images/kamome_middle.jpg', desc: 'あかいラインの西九州新幹線！' },
           { id: 'alfax', name: 'ALFA-X (アルファエックス)', src: 'images/alfax.jpg', middleSrc: 'images/alfax_middle.jpg', desc: '超ロングノーズのみらいのテスト車両！' },
           { id: 'e10', name: 'E10系 しんかんせん', src: 'images/e10.jpg', middleSrc: 'images/e10_middle.jpg', desc: '2030年デビューよていの みらいの新幹線！' },
-          { id: 'luna_azure', name: 'ルナ・アズール', src: 'images/luna_azure.jpg', middleSrc: 'images/luna_azure_middle.jpg', desc: 'みらいのしんがた 夜行とっきゅう！' },
-          { id: 'yamanote', name: 'E235系 山手線', src: 'images/yamanote.jpg', middleSrc: 'images/yamanote_middle.jpg', desc: 'ぐるぐるまわる みどりのでんしゃ！' },
-          { id: 'midosuji', name: '大阪メトロ 御堂筋線', src: 'images/midosuji.jpg', middleSrc: 'images/midosuji_middle.jpg', desc: 'おおさかをはしる あかいちかてつ！' },
-          { id: '225', name: '225系 新快速', src: 'images/225_shinkaisoku_head.jpg', middleSrc: 'images/225_middle.jpg', desc: 'かんさいをはしる はやくてべんりな電車！' },
-          { id: 'nex', name: '成田エクスプレス', src: 'images/nex_head.jpg', middleSrc: 'images/nex_middle.jpg', desc: 'くうこうへむかう かっこいい特急！' },
-          { id: 'azusa', name: 'E353系 特急あずさ', src: 'images/azusa_head.jpg', middleSrc: 'images/azusa_middle.jpg', desc: 'やまをこえていく中央線の特急！' },
-          { id: 'kounotori', name: '287系 特急こうのとり', src: 'images/kounotori.jpg', middleSrc: 'images/kounotori_middle.jpg', desc: 'しろくてスマートな特急列車！' },
-          { id: 'skyliner', name: '京成スカイライナー', src: 'images/skyliner.jpg', middleSrc: 'images/skyliner_middle.jpg', desc: '時速160kmでくうこうへいくよ！' },
-          { id: 'spacia', name: '特急スペーシア', src: 'images/spacia.jpg', middleSrc: 'images/spacia_middle.jpg', desc: 'にっこうへいく にんきの特急！' },
-          { id: 'spacia_x', name: 'スペーシア X', src: 'images/spacia_x.jpg', middleSrc: 'images/spacia_x_middle.jpg', desc: 'まっしろでかっこいい さいしん特急！' },
-          { id: 'redarrow', name: '特急ニューレッドアロー', src: 'images/redarrow.jpg', middleSrc: 'images/redarrow_middle.jpg', desc: 'ちちぶへいく あかいラインの特急！' },
-          { id: 'laview', name: '特急ラビュー', src: 'images/laview.jpg', middleSrc: 'images/laview_middle.jpg', desc: 'おおきなまどの ぎんいろでんしゃ！' },
           { id: 'rapiit', name: '南海 特急ラピート', src: 'images/rapiit.jpg', middleSrc: 'images/rapiit_middle.jpg', desc: 'まるいまどの 鉄人みたいな超特急！' },
-          { id: 'romancecar', name: 'ロマンスカー GSE', src: 'images/romancecar.jpg', middleSrc: 'images/romancecar_middle.jpg', desc: 'まえがよくみえる てんぼうしゃ！' },
-          { id: 'hinotori', name: '近鉄 特急ひのとり', src: 'images/hinotori.jpg', middleSrc: 'images/hinotori_middle.jpg', desc: 'まっかでかっこいい ごうか特急！' },
           { id: 'shimakaze', name: '近鉄 特急しまかぜ', src: 'images/shimakaze.jpg', middleSrc: 'images/shimakaze_middle.jpg', desc: 'あおとしろの かんこう特急！' },
-          { id: 'saphir', name: 'サフィール踊り子', src: 'images/saphir.jpg', middleSrc: 'images/saphir_middle.jpg', desc: 'うみいろの ごうかリゾート特急！' },
-          { id: 'yufuin', name: 'ゆふいんの森', src: 'images/yufuin.jpg', middleSrc: 'images/yufuin_middle.jpg', desc: 'もりをはしる みどりのリゾート特急！' },
-          { id: 'sunrise', name: 'サンライズエクスプレス', src: 'images/sunrise.jpg', middleSrc: 'images/sunrise_middle.jpg', desc: 'よるにはしる 2かいだての寝台特急！' },
           { id: 'yakumo', name: '新型273系 やくも', src: 'images/yakumo.jpg', middleSrc: 'images/yakumo_middle.jpg', desc: 'ブロンズいろの あたらしい特急！' },
-          { id: 'hc85', name: 'HC85系 特急ひだ', src: 'images/hc85.jpg', middleSrc: 'images/hc85_middle.jpg', desc: 'ハイブリッドで はしる最新特急！' }
+          { id: 'hinotori', name: '近鉄 特急ひのとり', src: 'images/hinotori.jpg', middleSrc: 'images/hinotori_middle.jpg', desc: 'まっかでかっこいい ごうか特急！' },
+          { id: 'spacia_x', name: 'スペーシア X', src: 'images/spacia_x.jpg', middleSrc: 'images/spacia_x_middle.jpg', desc: 'まっしろでかっこいい さいしん特急！' },
+          { id: 'romancecar', name: 'ロマンスカー GSE', src: 'images/romancecar.jpg', middleSrc: 'images/romancecar_middle.jpg', desc: 'まえがよくみえる てんぼうしゃ！' },
+          { id: 'sunrise', name: 'サンライズエクスプレス', src: 'images/sunrise.jpg', middleSrc: 'images/sunrise_middle.jpg', desc: 'よるにはしる 2かいだての寝台特急！' },
+          { id: 'yufuin', name: 'ゆふいんの森', src: 'images/yufuin.jpg', middleSrc: 'images/yufuin_middle.jpg', desc: 'もりをはしる みどりのリゾート特急！' }
         ];
 
         const secretTrainObj = trainList.find(t => t.id === 'l0');
@@ -1118,7 +1093,7 @@
         // 日替わりで2つの特別列車タイプを返す
         const getSpecialTypes = (dateStr) => {
           const index = getDayIndex(dateStr);
-          if (index === -1) return ['jump', 'drill'];
+          if (index === -1) return ['drill', 'typing'];
           return specialPairPatterns[index % specialPairPatterns.length];
         };
 
@@ -1167,9 +1142,9 @@
           return types.every(t => !!log[t]);
         };
 
-        // その日の全課題（毎日5項目＋特別列車2項目）完了判定
+        // その日の全課題完了判定（毎日うんてん5項目のみ。とくべつ列車は除外）
         const isDayFullCompleted = computed(() => {
-          return isDailyOnlyCompleted.value && isSpecialCompleted(selectedDate.value);
+          return isDailyOnlyCompleted.value;
         });
 
         const isDailyAllCompleted = computed(() => isDailyOnlyCompleted.value);
@@ -1181,7 +1156,7 @@
           }
         };
 
-        // 毎日＆特別2つが揃った瞬間にボーナス3マイル＆紙吹雪
+        // 毎日うんてんが全部揃った瞬間にボーナス3マイル＆紙吹雪
         const checkAndTriggerFullBonus = () => {
           if (isFutureDate(selectedDate.value)) return;
           const isFullNow = isDayFullCompleted.value;
@@ -1235,7 +1210,7 @@
           if (isFutureDate(selectedDate.value)) return;
           initAudio();
           if (!specialLogs.value[selectedDate.value]) {
-            specialLogs.value[selectedDate.value] = { jump: false, drill: false, typing: false, koma: false };
+            specialLogs.value[selectedDate.value] = { drill: false, typing: false, koma: false };
           }
 
           const curr = specialLogs.value[selectedDate.value][item];
@@ -1248,8 +1223,6 @@
             points.value = Math.max(0, points.value - 2);
           }
 
-          updateDayCompletionStatus();
-          checkAndTriggerFullBonus();
           saveToLocalStorage();
         };
 
@@ -1368,10 +1341,9 @@
 
         const totalMissionsCount = computed(() => {
           const dailyTotal = daysList.value.length * 5;
-          const specialTotal = daysList.value.length * 2;
           const stampTotal = 4 + 4 + 1 + 1 + 1; // 11
           const luggageTotal = luggage.value.length; // 10
-          return dailyTotal + specialTotal + stampTotal + luggageTotal;
+          return dailyTotal + stampTotal + luggageTotal;
         });
 
         const completedMissionsCount = computed(() => {
@@ -1384,11 +1356,6 @@
               if (dLog.nobira) count++;
               if (dLog.diary) count++;
               if (dLog.rhythmCard) count++;
-            }
-            const types = getSpecialTypes(day.date);
-            const sLog = specialLogs.value[day.date];
-            if (sLog) {
-              types.forEach(t => { if (sLog[t]) count++; });
             }
           });
           count += missions.value.challengeCard || 0;
@@ -1411,7 +1378,7 @@
             dailyLogs.value[date] = { skill: false, math: false, nobira: false, diary: false, rhythmCard: false };
           }
           if (!specialLogs.value[date]) {
-            specialLogs.value[date] = { jump: false, drill: false, typing: false, koma: false };
+            specialLogs.value[date] = { drill: false, typing: false, koma: false };
           }
         };
 
@@ -1520,13 +1487,19 @@
                 luggage.value = data.luggage;
               }
               points.value = data.points || 0;
+              const validTrainIds = new Set(trainList.map(t => t.id));
               if (data.collectedTrains && data.collectedTrains.length > 0) {
-                collectedTrains.value = data.collectedTrains;
+                const filtered = data.collectedTrains.filter(id => validTrainIds.has(id));
+                collectedTrains.value = filtered.length > 0 ? filtered : ['hayabusa'];
               }
-              selectedTrainId.value = data.selectedTrainId || 'hayabusa';
+              selectedTrainId.value = validTrainIds.has(data.selectedTrainId) ? data.selectedTrainId : 'hayabusa';
               hasClaimedSecretTrain.value = data.hasClaimedSecretTrain || false;
               if (data.daysList && data.daysList.length === daysList.value.length) {
-                daysList.value = data.daysList;
+                daysList.value = data.daysList.map(day => {
+                  const dLog = dailyLogs.value[day.date];
+                  const isDone = !!(dLog && dLog.skill && dLog.math && dLog.nobira && dLog.diary && dLog.rhythmCard);
+                  return { ...day, isCompleted: isDone };
+                });
               }
             } catch (e) {
               console.error('Data load error', e);
@@ -1548,7 +1521,7 @@
             dailyLogs.value[selectedDate.value] = { skill: false, math: false, nobira: false, diary: false, rhythmCard: false };
           }
           if (!specialLogs.value[selectedDate.value]) {
-            specialLogs.value[selectedDate.value] = { jump: false, drill: false, typing: false, koma: false };
+            specialLogs.value[selectedDate.value] = { drill: false, typing: false, koma: false };
           }
         });
 
