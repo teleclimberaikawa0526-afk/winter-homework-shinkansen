@@ -537,6 +537,77 @@
               </div>
             </div>
           </div>
+
+          <!-- 旬の食べ物 (4種・各3マイル) -->
+          <div class="bg-orange-50 p-3.5 rounded-2xl border-2 border-orange-300 space-y-2.5">
+            <div>
+              <p class="text-xs font-extrabold text-orange-900 flex items-center gap-1">
+                🍲 <ruby>旬<rt>しゅん</rt></ruby>の<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>
+              </p>
+              <p class="text-[9px] text-orange-700 font-bold mt-0.5">ふゆが しゅんの たべものを たべたら チェックしよう！（それぞれ 3マイル！）</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- だいこん -->
+              <div @click="toggleSingleMission('foodDaikon', 3)"
+                :class="missions.foodDaikon >= 1 ? 'bg-orange-100 border-orange-500' : 'bg-white border-slate-800'"
+                class="border-2 p-3 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.03]">
+                <div class="h-8 flex items-center justify-center mb-1">
+                  <svg class="w-7 h-7" viewBox="0 0 36 36" aria-hidden="true">
+                    <path d="M18 3c-3 2-5 5-4 8 2-1 3-3 4-5 1 2 2 4 4 5 1-3-1-6-4-8z" fill="#22c55e"/>
+                    <path d="M13 6c-3 1-5 3-5 6 2 0 4-1 5-3zM23 6c3 1 5 3 5 6-2 0-4-1-5-3z" fill="#16a34a"/>
+                    <path d="M12 12c0-2 2.5-3 6-3s6 1 6 3c0 7-2.5 18-6 22-3.5-4-6-15-6-22z" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+                    <path d="M12.3 12c1.5 1 9.9 1 11.4 0" fill="none" stroke="#86efac" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="font-bold text-xs text-slate-800">だいこん</span>
+                <span class="text-[8px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded mt-1">🎁 3マイル！</span>
+                <div class="mt-2 w-7 h-7 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all"
+                  :class="missions.foodDaikon >= 1 ? 'bg-orange-500 border-orange-600 text-white scale-110' : 'bg-slate-100'">
+                  <span v-if="missions.foodDaikon >= 1" class="text-[10px] font-extrabold">済</span>
+                </div>
+              </div>
+
+              <!-- はくさい -->
+              <div @click="toggleSingleMission('foodHakusai', 3)"
+                :class="missions.foodHakusai >= 1 ? 'bg-orange-100 border-orange-500' : 'bg-white border-slate-800'"
+                class="border-2 p-3 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.03]">
+                <span class="text-2xl h-8 flex items-center justify-center mb-1">🥬</span>
+                <span class="font-bold text-xs text-slate-800">はくさい</span>
+                <span class="text-[8px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded mt-1">🎁 3マイル！</span>
+                <div class="mt-2 w-7 h-7 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all"
+                  :class="missions.foodHakusai >= 1 ? 'bg-emerald-500 border-emerald-600 text-white scale-110' : 'bg-slate-100'">
+                  <span v-if="missions.foodHakusai >= 1" class="text-[10px] font-extrabold">済</span>
+                </div>
+              </div>
+
+              <!-- ブリ -->
+              <div @click="toggleSingleMission('foodBuri', 3)"
+                :class="missions.foodBuri >= 1 ? 'bg-orange-100 border-orange-500' : 'bg-white border-slate-800'"
+                class="border-2 p-3 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.03]">
+                <span class="text-2xl h-8 flex items-center justify-center mb-1">🐟</span>
+                <span class="font-bold text-xs text-slate-800">ブリ</span>
+                <span class="text-[8px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded mt-1">🎁 3マイル！</span>
+                <div class="mt-2 w-7 h-7 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all"
+                  :class="missions.foodBuri >= 1 ? 'bg-sky-500 border-sky-600 text-white scale-110' : 'bg-slate-100'">
+                  <span v-if="missions.foodBuri >= 1" class="text-[10px] font-extrabold">済</span>
+                </div>
+              </div>
+
+              <!-- みかん -->
+              <div @click="toggleSingleMission('foodMikan', 3)"
+                :class="missions.foodMikan >= 1 ? 'bg-orange-100 border-orange-500' : 'bg-white border-slate-800'"
+                class="border-2 p-3 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.03]">
+                <span class="text-2xl h-8 flex items-center justify-center mb-1">🍊</span>
+                <span class="font-bold text-xs text-slate-800">みかん</span>
+                <span class="text-[8px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded mt-1">🎁 3マイル！</span>
+                <div class="mt-2 w-7 h-7 rounded-full border-2 border-slate-800 flex items-center justify-center transition-all"
+                  :class="missions.foodMikan >= 1 ? 'bg-amber-500 border-amber-600 text-white scale-110' : 'bg-slate-100'">
+                  <span v-if="missions.foodMikan >= 1" class="text-[10px] font-extrabold">済</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -830,13 +901,17 @@
         const specialLogs = ref({});
         const dailyBonusClaimed = ref({});
 
-        // 宿題スタンプ（チャレンジカード4回、読書4回、めあて・年賀状・ふり返り各1回）
+        // 宿題スタンプ（チャレンジカード4回、読書4回、めあて・年賀状・ふり返り各1回、旬の食べ物4種各1回）
         const missions = ref({
           challengeCard: 0,
           reading: 0,
           meateCard: 0,
           nengajoCard: 0,
-          furikaeriCard: 0
+          furikaeriCard: 0,
+          foodDaikon: 0,
+          foodHakusai: 0,
+          foodBuri: 0,
+          foodMikan: 0
         });
 
         // 3学期始業式（1/8）の持ち物チェック
@@ -1311,17 +1386,17 @@
           }
         };
 
-        // 宿題スタンプ（1回制：めあて・年賀状・ふり返り）
-        const toggleSingleMission = (key) => {
+        // 宿題スタンプ（1回制：オクリンクカード各5マイル、旬の食べ物各3マイル）
+        const toggleSingleMission = (key, reward = 5) => {
           initAudio();
           const curr = missions.value[key] || 0;
           if (curr === 0) {
             missions.value[key] = 1;
-            points.value += 5;
+            points.value += reward;
             playFanfare();
           } else {
             missions.value[key] = 0;
-            points.value = Math.max(0, points.value - 5);
+            points.value = Math.max(0, points.value - reward);
             playStampSound();
           }
           saveToLocalStorage();
@@ -1341,7 +1416,7 @@
 
         const totalMissionsCount = computed(() => {
           const dailyTotal = daysList.value.length * 5;
-          const stampTotal = 4 + 4 + 1 + 1 + 1; // 11
+          const stampTotal = 4 + 4 + 1 + 1 + 1 + 4; // 15 (旬の食べ物4種を含む)
           const luggageTotal = luggage.value.length; // 10
           return dailyTotal + stampTotal + luggageTotal;
         });
@@ -1363,6 +1438,10 @@
           count += missions.value.meateCard || 0;
           count += missions.value.nengajoCard || 0;
           count += missions.value.furikaeriCard || 0;
+          count += missions.value.foodDaikon || 0;
+          count += missions.value.foodHakusai || 0;
+          count += missions.value.foodBuri || 0;
+          count += missions.value.foodMikan || 0;
           luggage.value.forEach(item => { if (item.checked) count++; });
           return count;
         });
@@ -1481,6 +1560,10 @@
                 meateCard: 0,
                 nengajoCard: 0,
                 furikaeriCard: 0,
+                foodDaikon: 0,
+                foodHakusai: 0,
+                foodBuri: 0,
+                foodMikan: 0,
                 ...(data.missions || {})
               };
               if (data.luggage && data.luggage.length === luggage.value.length) {
